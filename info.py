@@ -77,6 +77,11 @@ PORT = int(environ.get('PORT', 2626))
 NO_PORT = str(environ.get("NO_PORT", "true")).lower() in ("true", "1", "yes")
 HAS_SSL = str(environ.get("HAS_SSL", "true")).lower() in ("true", "1", "yes")
 
+# ⚡ __Cloudflare Worker__
+WORKER_URL = environ.get("WORKER_URL", "")
+if WORKER_URL and not WORKER_URL.endswith("/"):
+    WORKER_URL += "/"
+
 # URL Generation
 BIND_ADDRESS = environ.get("WEB_SERVER_BIND_ADDRESS", "")   ##without https:// paste the base url here 
 FQDN = environ.get("FQDN", BIND_ADDRESS)

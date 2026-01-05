@@ -77,8 +77,29 @@ To run this bot, you need to set up the following environment variables:
 - `DATABASE_URI`: **MongoDB** connection string.
 - `LOG_CHANNEL`: Channel ID for logs (start with -100).
 - `FSUB`: (Optional) Feature Switch for Force Subscribe (True/False).
+- `WORKER_URL`: (Optional) Cloudflare Worker URL for zero-bandwidth streaming (e.g., `https://my-worker.my-subdomain.workers.dev/`).
 
 *(See `info.py` for the full list of configurable variables)*
+
+### ⚡ Cloudflare Worker Setup (Optional)
+
+To achieve **zero bandwidth usage** on your hosting server (e.g., Koyeb), you can deploy a Cloudflare Worker to handle file downloads and streaming directly from Telegram.
+
+1.  **Install Wrangler**: `npm install -g wrangler`
+2.  **Login to Cloudflare**: `wrangler login`
+3.  **Deploy the Worker**:
+    *   The `worker.js` and `package.json` are included in the repo.
+    *   Run `npm install` to install worker dependencies.
+    *   Run `wrangler deploy` to deploy the worker.
+4.  **Configure Worker Secrets**:
+    *   Go to your Cloudflare Dashboard -> Workers -> Settings -> Variables.
+    *   Add the following secrets:
+        *   `API_ID`: Your Telegram API ID.
+        *   `API_HASH`: Your Telegram API Hash.
+        *   `BOT_TOKEN`: Your Bot Token.
+        *   `BIN_CHANNEL`: The ID of your Bin Channel (e.g., `-100xxxxxxx`).
+5.  **Configure Bot**:
+    *   Add `WORKER_URL` to your bot's environment variables (e.g., on Koyeb) pointing to your deployed worker (e.g., `https://my-worker.workers.dev/`).
 
 ---
 

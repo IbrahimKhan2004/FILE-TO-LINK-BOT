@@ -50,8 +50,9 @@ async def stream_watch_handler(request: web.Request):
                 if time.time() - created_at > expiry_seconds:
                     return web.Response(status=410, text="🚫 This link has expired.\nPlease request a new link from the bot.")
 
+        # Pass WORKER_URL if available
         return web.Response(
-            text=await render_page(id, secure_hash), content_type="text/html"
+            text=await render_page(id, secure_hash, WORKER_URL), content_type="text/html"
         )
     except InvalidHash as e:
         raise web.HTTPForbidden(text=e.message)
@@ -83,6 +84,24 @@ async def stream_handler(request: web.Request):
                 created_at = file_record.get("timestamp", 0)
                 if time.time() - created_at > expiry_seconds:
                     return web.Response(status=410, text="🚫 This link has expired.\nPlease request a new link from the bot.")
+
+        # ⚡ Redirect to Cloudflare Worker if configured
+        if WORKER_URL:
+            # Construct the worker URL
+            # The worker accepts /id?hash=hash or /watch/id/filename?hash=hash
+            # This handler is for direct download/stream, so we map to the worker's direct stream endpoint: /id?hash=...
+            # But wait, the path might contain a filename too?
+            # The regex handles path, so we just extract ID and Hash.
+
+            # If the original path was /watch/..., it would be caught by the other handler.
+            # This handler catches everything else.
+
+            # Let's see if we can preserve the filename in the redirect for better UX?
+            # The worker endpoint is `/:id` or `/watch/:id/:filename`
+            # If we want a direct download, `/:id` works (Content-Disposition attachment).
+
+            redirect_url = f"{WORKER_URL}{id}?hash={secure_hash}&mode=download"
+            return web.HTTPFound(location=redirect_url)
 
         return await media_streamer(request, id, secure_hash)
     except InvalidHash as e:

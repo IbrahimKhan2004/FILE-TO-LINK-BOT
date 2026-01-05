@@ -11,7 +11,7 @@ from utils import get_size
 from web.utils.file_properties import get_file_ids
 from web.server.exceptions import InvalidHash
 
-async def render_page(id: str, secure_hash: str, src: str = None) -> str:
+async def render_page(id: str, secure_hash: str, worker_url: str = None) -> str:
     # Step 1: Fetch Telegram file and metadata
     try:
         file = await StreamBot.get_messages(int(BIN_CHANNEL), int(id))
@@ -27,12 +27,14 @@ async def render_page(id: str, secure_hash: str, src: str = None) -> str:
         raise InvalidHash
 
     # Step 3: Construct file URL
-    if not URL.endswith("/"):
-        url_base = URL + "/"
+    if worker_url:
+        src = f"{worker_url}{id}?hash={secure_hash}"
     else:
-        url_base = URL
-
-    src = urllib.parse.urljoin(url_base, f"{id}?hash={secure_hash}")
+        if not URL.endswith("/"):
+            url_base = URL + "/"
+        else:
+            url_base = URL
+        src = urllib.parse.urljoin(url_base, f"{id}?hash={secure_hash}")
 
     # Step 4: Determine file tag and get size
     tag = file_data.mime_type.split("/")[0].strip()

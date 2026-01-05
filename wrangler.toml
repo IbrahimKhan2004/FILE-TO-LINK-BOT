@@ -1,0 +1,10 @@
+name = "telegram-file-streamer"
+main = "worker.js"
+compatibility_date = "2024-05-12"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# These are placeholders. You should set these in your Cloudflare Dashboard or using `wrangler secret put`.
+# API_ID = "YOUR_API_ID"
+# API_HASH = "YOUR_API_HASH"
+# BIN_CHANNEL = "-100xxxxxxx"

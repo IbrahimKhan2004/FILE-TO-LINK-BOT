@@ -2,7 +2,7 @@ import time
 from pyrogram import Client, filters
 from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton
 from pyrogram.errors import FloodWait
-from info import URL, BOT_USERNAME, BIN_CHANNEL, CHANNEL, PROTECT_CONTENT, FSUB, MAX_FILES
+from info import URL, WORKER_URL, BOT_USERNAME, BIN_CHANNEL, CHANNEL, PROTECT_CONTENT, FSUB, MAX_FILES
 from database.users_db import db
 from web.utils.file_properties import get_hash
 from utils import get_size
@@ -48,7 +48,13 @@ async def private_receive_handler(c: Client, m: Message):
         forwarded = await m.forward(chat_id=BIN_CHANNEL)
         hash_str = get_hash(forwarded)
         stream = f"{URL}watch/{forwarded.id}/RexBots_{int(time.time())}.mkv?hash={hash_str}"
-        download = f"{URL}{forwarded.id}?hash={hash_str}"
+
+        # Use Worker URL for download if available
+        if WORKER_URL:
+            download = f"{WORKER_URL}{forwarded.id}?hash={hash_str}&mode=download"
+        else:
+            download = f"{URL}{forwarded.id}?hash={hash_str}"
+
         file_link = f"https://t.me/{BOT_USERNAME}?start=file_{forwarded.id}"
         share_link = f"https://t.me/share/url?url={urllib.parse.quote(file_link)}"
 

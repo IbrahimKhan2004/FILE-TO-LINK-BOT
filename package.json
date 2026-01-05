@@ -1,0 +1,13 @@
+{
+  "name": "telegram-file-streamer",
+  "version": "1.0.0",
+  "description": "Cloudflare Worker to stream files from Telegram",
+  "main": "worker.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "telegram": "^2.19.7",
+    "itty-router": "^4.0.23"
+  }
+}

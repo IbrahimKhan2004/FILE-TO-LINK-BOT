@@ -3,7 +3,7 @@ import os
 import random
 from web.utils.file_properties import get_hash
 from pyrogram import Client, filters, enums
-from info import BIN_CHANNEL, URL, CHANNEL, BOT_USERNAME, IS_SHORTLINK, CHANNEL_FILE_CAPTION, HOW_TO_OPEN
+from info import BIN_CHANNEL, URL, WORKER_URL, CHANNEL, BOT_USERNAME, IS_SHORTLINK, CHANNEL_FILE_CAPTION, HOW_TO_OPEN
 from utils import get_size, get_shortlink
 from Script import script
 from database.users_db import db
@@ -32,7 +32,13 @@ async def channel_receive_handler(bot: Client, broadcast: Message):
         file_name = file.file_name if file else "Unknown File"
         msg = await broadcast.forward(chat_id=BIN_CHANNEL)
         raw_stream = f"{URL}watch/{msg.id}/RexBots.mkv?hash={get_hash(msg)}"
-        raw_download = f"{URL}{msg.id}?hash={get_hash(msg)}"
+
+        # Use Worker URL for download if available
+        if WORKER_URL:
+            raw_download = f"{WORKER_URL}{msg.id}?hash={get_hash(msg)}&mode=download"
+        else:
+            raw_download = f"{URL}{msg.id}?hash={get_hash(msg)}"
+
         raw_file_link = f"https://t.me/{BOT_USERNAME}?start=file_{msg.id}"
         if IS_SHORTLINK:
             stream = await get_shortlink(raw_stream)
